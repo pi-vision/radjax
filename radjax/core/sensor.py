@@ -17,7 +17,7 @@ Conventions
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Optional, Union, Tuple, Any, Dict
+from typing import Literal, Optional, Union, Tuple, Any, Dict
 
 from flax import struct
 import jax
@@ -40,8 +40,8 @@ ArrayLike = Union[jnp.ndarray, jnp.ndarray]
 # ----------------------------------------------------------------------------- #
 @struct.dataclass
 class RayBundle:
-    nx: int
-    ny: int
+    nx: int = struct.field(pytree_node=False)
+    ny: int = struct.field(pytree_node=False)
     coords_xyz: jnp.ndarray   # (H, W, N, 3), world XYZ along each ray
     pixel_area: jnp.ndarray   # (H, W), solid angle per pixel [sr]
     obs_dir: jnp.ndarray      # (3,), unit vector from source to observer
@@ -527,7 +527,10 @@ def render_cube(
     freqs: jnp.ndarray,            # (F,) [Hz]
     v_turb: float,
     mol: "MolecularData",
-    backend: str = "vmap",         # {"vmap", "pmap", "none"}
+    beam_kernel: Optional[jnp.ndarray] = None,
+    output: Literal["image", "vis"] = "image",
+    backend: str = "vmap",                        # {"vmap", "pmap", "none"}
+    vis_args: Optional[dict] = None,              # placeholder for future UV sampling
 ) -> jnp.ndarray:
     """
     Render I(ν, y, x) using pre-sampled ray fields and line data in `mol`.
@@ -550,16 +553,23 @@ def render_cube(
         Microturbulent velocity (ensure units consistent with opacity kernel).
     mol : MolecularData
         Energy levels, transitions, and Einstein coefficients for one line.
+    beam_kernel : jnp.ndarray of shape (ny, nx), optional
+        2D beam kernel. If provided, each frequency channel is convolved with it.
+    output : {"image","vis"}, default="image"
+        Select output target.
     backend : {"vmap", "pmap", "none"}, default="vmap"
         Which compute backend to use for the spectral cube solver:
           - "vmap" : run vectorized over frequency (default, usually fastest single-device)
           - "pmap" : parallelize across multiple devices (if available)
           - "none" : plain per-frequency loop (slow, but simplest)
+    vis_args : dict, optional
+        Future options for visibility sampling (uv tracks, weights, etc.).
 
     Returns
     -------
-    cube : (nfreq, ny, nx) jnp.ndarray
-        Spectral cube (NaNs sanitized).
+    jnp.ndarray
+        If ``output="image"``: (F, ny, nx) image cube.
+        If ``output="vis"``:  placeholder (raises NotImplementedError until implemented).
     """
     from radjax.core.parallel import shard_with_padding
 
@@ -590,9 +600,16 @@ def render_cube(
         rays.coords_xyz, rays.obs_dir, nu0, rays.pixel_area
     )
     images = jnp.clip(jnp.nan_to_num(images).reshape(-1, rays.ny, rays.nx)[:freqs.size], 0.0)
-    
-    return images
 
+    if output == "image":
+        if beam_kernel is not None:
+            images = fftconvolve_vmap(images, beam_kernel)
+        return images
+
+    if output == "vis":
+        raise NotImplementedError("Visibility sampling is not implemented in render_cube.")
+
+    raise ValueError("output must be 'image' or 'vis'")
 
 
 def project_volume(volume: jnp.ndarray, coords: jnp.ndarray, bbox: jnp.ndarray) -> jnp.ndarray:

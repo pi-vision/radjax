@@ -3,6 +3,8 @@
 Core subpackage for RadJAX.
 """
 
+import sys as _sys
+
 from . import (
     line_rte,
     grid,
@@ -24,6 +26,10 @@ try:
 except ImportError:
     pass  # requires radjax[vis]: pip install radjax[vis]
 
+# The neural field models and the original predictors share one module.
+neural = network
+_sys.modules[__name__ + ".neural"] = network
+
 __all__ = [
     "line_rte",
     "grid",
@@ -35,6 +41,7 @@ __all__ = [
     "chemistry",
     "inference",
     "network",
+    "neural",
     "parallel",
     "utils",
     "visualization",

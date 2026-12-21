@@ -17,11 +17,14 @@ Core modules exposed at top level
 - consts           : Physical constants
 - phys             : Physics utilities
 - chemistry        : Abundance / chemistry helpers
+- network          : Neural fields and predictors (also available as neural)
 - inference        : Inference utilities (e.g., MCMC)
 - parallel         : JAX pmap/vmap helpers
 - utils            : Misc utilities
 - visualization    : Plotting helpers
 """
+
+import sys as _sys
 
 from .core import (
     line_rte,
@@ -34,6 +37,7 @@ from .core import (
     chemistry,
     inference,
     network,
+    neural,
     parallel,
     utils,
     visualization,
@@ -44,7 +48,11 @@ try:
 except ImportError:
     pass  # requires radjax[vis]: pip install radjax[vis]
 
-from .models import broken_power_law
+from .models import base_disk, broken_power_law, nn_temperature
+
+# Support dotted imports as well as "from radjax import network, neural".
+_sys.modules[__name__ + ".network"] = network
+_sys.modules[__name__ + ".neural"] = network
 
 __version__ = "0.1.0"
 
@@ -66,7 +74,10 @@ __all__ = [
     "utils",
     "visualization",
     "network",
+    "neural",
 
     # Models
+    "base_disk",
     "broken_power_law",
+    "nn_temperature",
 ]

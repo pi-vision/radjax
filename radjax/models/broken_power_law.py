@@ -27,52 +27,8 @@ from ..core import phys
 from ..core import grid
 from ..core import sensor
 from ..core import chemistry as chem
+from .base_disk import BaseDisk, print_base_params
 
-@struct.dataclass
-class BaseDisk:
-    """
-    Container for disk grids and background H₂ fields.
-
-    Attributes
-    ----------
-    z : jnp.ndarray
-        Vertical grid [AU], shape (Nz,).
-    r : jnp.ndarray
-        Radial grid [AU], shape (Nr,).
-    z_r_mesh : jnp.ndarray
-        Stacked meshgrid (z, r) coordinates, shape (Nz, Nr, 2).
-    bbox : jnp.ndarray
-        2×2 array of [(z_min, z_max), (r_min, r_max)] in cgs [cm].
-
-    h2_nd : jnp.ndarray, optional
-        Local H2 number density n_H2(z,r) [cm^-3], shape (Nz, Nr).
-    h2_N : jnp.ndarray, optional
-        Vertical H2 column density N_H2(r) [cm^-2], shape (Nr,).
-    """
-
-    z: jnp.ndarray
-    r: jnp.ndarray
-    z_r_mesh: jnp.ndarray
-    bbox: jnp.ndarray
-    h2_nd: Optional[jnp.ndarray] = None
-    h2_N: Optional[jnp.ndarray] = None
-
-def print_base_params(base: BaseDisk) -> None:
-    """Pretty summary of BaseDisk grids and H₂ fields."""
-    print("BaseDisk (grids + baseline H₂ fields):")
-    print(f"  r grid (AU):                  {base.r.shape} "
-          f"[{base.r.min():.2f} → {base.r.max():.2f}]")
-    print(f"  z grid (AU):                  {base.z.shape} "
-          f"[{base.z.min():.2f} → {base.z.max():.2f}]")
-    print("")
-    if base.h2_nd is not None:
-        print(f"  H₂ number density n_H2 (cm^-3): {base.h2_nd.shape}, "
-              f"range {base.h2_nd.min():.2e} → {base.h2_nd.max():.2e}")
-    if base.h2_N is not None:
-        print(f"  H₂ column density N_H2 (cm^-2): {base.h2_N.shape}, "
-              f"range {base.h2_N.min():.2e} → {base.h2_N.max():.2e}")
-    print("")
-    print(f"  Bounding box [cm]:            {base.bbox.tolist()}")
 
 @struct.dataclass
 class DiskParams:

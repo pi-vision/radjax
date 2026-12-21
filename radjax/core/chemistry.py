@@ -255,14 +255,14 @@ class ChemistryParams:
     """
     Immutable container for line-selection & simple CO chemistry knobs.
     """
-    molecule: str
-    line_index: int
-    line_name: str
+    molecule: str = struct.field(pytree_node=False)
+    line_index: int = struct.field(pytree_node=False)
+    line_name: str = struct.field(pytree_node=False)
     co_abundance: float
     freezeout: float
     N_dissoc: float
     N_desorp: Optional[float]  # <-- new optional field
-    molecular_table: str
+    molecular_table: str = struct.field(pytree_node=False)
 
     def validate(self) -> "ChemistryParams":
         """Lightweight validation on creation."""

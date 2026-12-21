@@ -1,6 +1,13 @@
 import os, yaml
+from pathlib import Path
 import numpy as np
 from astropy.io import fits
+
+
+def get_real_path(relpath):
+    """Resolve a resource relative to the RadJAX project root or use an absolute path."""
+    return str(Path(__file__).resolve().parents[2] / relpath)
+
 
 def dump_yaml(data, path):
     os.makedirs(os.path.dirname(path), exist_ok=True)
