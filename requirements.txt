@@ -1,0 +1,15 @@
+# Python 3.12. Use the CUDA extra described in README.md for NVIDIA GPUs.
+jax==0.7.1
+jaxlib==0.7.1
+flax==0.11.1
+optax==0.2.5
+orbax-checkpoint==0.11.23
+msgpack==1.1.1
+numpy==2.3.2
+scipy==1.16.1
+astropy==7.1.0
+gofish==1.6.13
+matplotlib==3.10.5
+jupyterlab==4.4.6
+ipykernel==6.30.1
+nbformat==5.10.4
